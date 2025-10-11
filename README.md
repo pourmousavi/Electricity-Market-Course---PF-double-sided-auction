@@ -1,128 +1,96 @@
-# 🏪⚡ Electricity Market & Power Flow Analysis Dashboard
+# 🏪⚡ Electricity Market & DC OPF Dashboard
 
-An interactive Streamlit dashboard for electricity market simulation and power flow analysis, designed for educational purposes in power systems engineering.
+An interactive Streamlit dashboard for double-sided electricity market simulation, DC power flow, and optimal power flow (DC OPF). Built for teaching power systems and markets.
 
-## 🚀 Features
+## 🚀 What you can do
 
-### 📊 Market Operations
-- **Double-sided Market Clearing**: Generator and retailer bid processing
-- **Supply-Demand Curves**: Interactive visualization of market dynamics
-- **Generator Dispatch**: Optimal allocation based on market clearing
-- **Market Results Analysis**: Revenue, costs, and efficiency metrics
+### 📊 Market (Only Market)
+- Double-sided market clearing with generator and retailer bid blocks
+- Dispatch tables, revenues/costs, and summary metrics
 
-### ⚡ Power Flow Analysis
-- **AC Power Flow**: Newton-Raphson method with proper per-unit conversion
-- **Voltage Analysis**: Bus voltage magnitudes and angles
-- **Line Flow Analysis**: Power flows and transmission line loading
-- **Convergence Diagnostics**: Comprehensive failure analysis and troubleshooting
+### 🔌 Network Topology
+- View/edit line parameters: R, X, B and Rating (MW)
+- Bus list and simple topology presentation
 
-### 🔬 Advanced Features  
-- **Optimal Power Flow**: CVXPY-based optimization for cost-minimal dispatch
-- **Market vs Optimal Comparison**: Efficiency analysis between market and engineering optimization
-- **Network Topology Visualization**: PyPSA-powered professional network visualization
-- **Editable Line Parameters**: Real-time network modification capabilities
+### ⚡ DC OPF Results
+- Welfare-maximizing DC OPF with nodal power balance at all buses (no separate system-wide balance)
+- LMPs by bus (Average LMPs shown as reference)
+- Transmission line flows vs limits (limits = line Rating in MW)
+- “DC OPF Solution” expander with the complete mathematical formulation using actual values
+- “LMP Diagnostics” expander with raw duals and priced LMPs
 
-### 🔍 Diagnostic Tools
-- **Convergence Analysis**: Detailed power flow failure diagnosis
-- **Power Balance Checking**: Generation/load mismatch detection  
-- **Voltage Issue Identification**: Low/high voltage problem analysis
-- **Transmission Congestion**: Line overload detection and analysis
+### 🔁 Market vs DC OPF
+- Side-by-side comparison of dispatch, prices, and total cost
+- DC power flow from Market dispatch for angle/line-flow comparison vs OPF
 
-## 🛠️ Technical Implementation
+## 🧠 Modeling highlights (DC)
 
-### Core Technologies
-- **Streamlit**: Web-based interactive dashboard framework
-- **PyPSA v0.35.2**: Professional power system analysis and visualization
-- **CVXPY**: Mathematical optimization for optimal power flow
-- **NumPy/Pandas**: Numerical computing and data processing
-- **Plotly**: Interactive charts and visualizations
-- **NetworkX**: Graph-based network analysis (fallback)
+- DC power flow assumptions: |V| = 1 pu, small angles, no reactive power
+- Base power S_base = 100 MVA
+- Line flows: P_ij = B_ij (θ_i − θ_j) × S_base (MW), with B_ij = 1/X_ij (pu)
+- Thermal limits enforced as |P_ij| ≤ Rating_MW
+- Slack/reference bus angle fixed (θ_slack = 0)
+- LMPs extracted from nodal equality duals with correct sign: LMP = −dual
+- “Average LMPs” replaces “System LMP” to avoid dual degeneracy/confusion
 
-### Power System Modeling
-- **Per-Unit System**: 100 MVA base, 138 kV transmission voltage
-- **AC Power Flow**: Newton-Raphson method with proper unit conversion
-- **Market Clearing**: Double-sided auction with merit order dispatch
-- **Network Model**: 5-bus test system with realistic parameters
+## 🛠️ Tech stack
 
-## 📋 Installation & Setup
+- Streamlit, NumPy, Pandas, Plotly, NetworkX
+- CVXPY (with Clarabel/OSQP/ECOS as available) for DC OPF
 
-### Prerequisites
+## ▶️ Run it
+
+Prerequisites
+- Python 3.10+ (3.12 recommended)
+
+Install (example)
 ```bash
-Python 3.8+
-pip or conda package manager
+pip install streamlit pandas numpy plotly networkx cvxpy clarabel osqp ecos
 ```
 
-### Dependencies Installation
-```bash
-pip install streamlit pandas numpy matplotlib plotly networkx pypsa cvxpy
-```
-
-### Running the Dashboard
+Start the app
 ```bash
 streamlit run Dashboard-Week8.py
 ```
 
-## 🎯 Educational Objectives
+Recommended workflow
+1) Open the sidebar and click “Only Market”
+2) Then click “DC OPF”
+3) Explore “⚡ DC OPF Results” (LMPs, flows/limits, diagnostics, and the formulation expander)
+4) Use “🔁 Market vs DC OPF” for comparisons
 
-### Learning Outcomes
-- Understanding electricity market mechanics
-- Power flow analysis fundamentals  
-- Per-unit system calculations
-- Network topology visualization
-- Market efficiency concepts
-- Power system optimization
+## 🧾 Tabs overview
 
-### Use Cases
-- **Course Material**: Power systems engineering courses
-- **Research Tool**: Market design and analysis
-- **Training Platform**: Utility and consulting professionals
-- **Student Projects**: Hands-on power systems experience
+- Market Setup & Configuration
+- Market Results
+- Network Topology
+- ⚡ DC OPF Results (with “DC OPF Solution” formulation expander)
+- 🔁 Market vs DC OPF
+- Theory & Concepts
 
-## 🔧 System Architecture
+## 📈 Recent improvements
 
-### Dashboard Structure
-```
-├── Market Setup & Configuration
-├── Market Results & Analysis  
-├── Network Topology (PyPSA)
-├── Power Flow Analysis
-└── Theory & Concepts
-```
+- Correct LMP sign (LMP = −dual); removed redundant system-wide balance
+- Standardized “Average LMPs” naming across the UI
+- DC power flow from Market results for apples-to-apples angle/flow comparison
+- Transmission limits in DC OPF Results now match “Line Data” ratings
+- Fixed off-by-one line labels in flows table
+- Moved the full mathematical formulation expander into DC OPF Results
+- Quieter DC OPF solve output (just a short success + caption)
+- Targeted style cleanup and line wrapping
 
-### Key Classes
-- `ElectricityMarket`: Market clearing and dispatch logic
-- `PowerFlowSolver`: AC power flow with diagnostics
-- Interactive UI components with real-time updates
+## 🎓 Context
 
-## 📈 Recent Enhancements
-
-### Version 2.0 Features
-- ✅ **PyPSA Integration**: Professional power system visualization
-- ✅ **Per-Unit System Fix**: Proper MW to pu conversion throughout
-- ✅ **Optimal Power Flow**: Mathematical optimization with dispatch comparison
-- ✅ **Enhanced Diagnostics**: Comprehensive convergence failure analysis
-- ✅ **Editable Network**: Real-time line parameter modification
-- ✅ **Market Efficiency Analysis**: Comparison between market and optimal dispatch
-
-### Bug Fixes Applied
-- Fixed unit consistency issues in power flow calculations
-- Resolved convergence failures through proper per-unit conversion  
-- Enhanced error handling with detailed diagnostic information
-- Improved market clearing algorithm for accurate dispatch
-
-## 🎓 Academic Context
-
-**Course**: ELEC ENG 4087/7087 - Power Systems Analysis
-**Institution**: University Engineering Program
-**Purpose**: Interactive learning tool for electricity markets and power flow analysis
+Course: ELEC ENG 4087/7087 — Power Systems Analysis
+Purpose: An interactive learning tool for electricity markets and DC OPF
 
 ## 🤝 Contributing
 
-This dashboard is designed for educational use. Contributions for additional features, bug fixes, or educational enhancements are welcome.
+This dashboard is for educational use. PRs for clarity, teaching aids, or small features are welcome.
 
 ## 📞 Support
 
-For technical issues or educational questions, please refer to course materials or contact the instructor.
+Please refer to course materials or contact the instructor for assistance.
 
 ---
-*Developed for academic purposes in power systems engineering education.*
+Built for power systems engineering education.
